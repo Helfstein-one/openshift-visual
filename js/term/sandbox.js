@@ -436,6 +436,20 @@ function runCmd(sb,cmd,uiHooks){
   if(c0==='pwd')return{txt:sb.debugNode&&sb.chrooted?'/':sb.cwd};
   if(c0==='whoami')return{txt:sb.debugNode?'root':sb.user};
   if(c0==='id')return{txt:sb.debugNode?'uid=0(root) gid=0(root) groups=0(root)':'uid=1000(student) gid=1000(student) groups=1000(student)'};
+  if(c0==='uname')return{txt:'Linux bastion 5.14.0-427.el9.x86_64 #1 SMP PREEMPT_DYNAMIC x86_64 GNU/Linux'};
+  if(c0==='getenforce')return{txt:'Enforcing'};
+  if(c0==='chmod'||c0==='chown'||c0==='chgrp'){
+    const args=a.slice(1).filter(x=>!x.startsWith('-'));
+    if(args.length<2)return{err:1,txt:`${c0}: missing operand`};
+    return{txt:''};
+  }
+  if(c0==='ps')return{txt:table([['student','1','0.0','0.1','systemd'],['student','42','0.2','1.4','/usr/bin/oc'],['student','108','0.5','2.1','nginx: worker process']],['USER','PID','%CPU','%MEM','COMMAND'])};
+  if(c0==='ss'||c0==='netstat')return{txt:table([['tcp','LISTEN','0','128','0.0.0.0:8080','0.0.0.0:*','users:(("api",pid=108,fd=6))'],['tcp','LISTEN','0','128','*:6443','*:*','users:(("kube-apiserver",pid=1,fd=8))']],['Netid','State','Recv-Q','Send-Q','Local Address:Port','Peer Address:Port','Process'])};
+  if(c0==='nslookup'||c0==='dig'){
+    const host=a[1]||'api.loja-dev.svc.cluster.local';
+    const sv=sb.cluster.services.find(s=>host.startsWith(s.name));
+    return{txt:`Server:   172.30.0.10\nAddress:  172.30.0.10#53\n\nName:   ${host}\nAddress: ${sv?sv.ip:'172.30.10.5'}`};
+  }
   if(c0==='exit'){
     if(sb.chrooted){sb.chrooted=false;return{txt:'exit'}}
     if(sb.debugNode){const n=sb.debugNode;sb.debugNode=null;return{txt:`Removing debug pod ${n}-debug ...`}}

@@ -1,8 +1,10 @@
 /* OpenShift Visual — js/term/lessons.js
    Dados do terminal simulado por lição e passo. */
 (function(){
-const LESSONS=['podsandworkers','planes','yamlapi','layers','abstractions','api','cluster','projects','builds','pods','workloads','rollout','appexamples','service','network','netpol','rbac','scc','config','storage','sched','operators','gitops','observability','nodefail','upgrades','trouble'];
+const LESSONS=['linuxbasics','containers','podsandworkers','planes','yamlapi','layers','abstractions','api','cluster','projects','builds','pods','workloads','rollout','appexamples','service','network','netpol','rbac','scc','config','storage','sched','operators','gitops','observability','nodefail','upgrades','trouble'];
 const OV={
+ linuxbasics:{all:{chips:['id','ps aux','curl http://api:8080']}},
+ containers:{all:{chips:['crictl ps','oc get is']}},
  podsandworkers:{all:{chips:['oc get nodes','oc get pods -o wide']}},
  planes:{all:{chips:['oc get co','oc get pods','oc get nodes']}},
  yamlapi:{all:{chips:['oc whoami','oc create deploy api --image=nginx --dry-run=client -o yaml','oc apply -f deployment.yaml']}},
