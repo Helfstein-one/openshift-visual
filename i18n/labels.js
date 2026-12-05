@@ -1,0 +1,53 @@
+/* OpenShift Visual — i18n/labels.js
+   Rótulos curtos usados dentro dos diagramas, nos dois idiomas. Sempre carregado. */
+window.TXT=window.TXT||{};
+window.TXT.pt={lbl:{
+  users:"usuários",server:"servidor",store:"loja",version:"versão?",queue:"fila",
+  whoRestarts:"quem reinicia?",whereRun:"onde roda?",howUpdate:"como atualizar?",
+  want2web:"quero 2 web",saved:"anotado",score:"nota 92",want4:"quero 4 api",
+  pulling:"baixando…",down:"fora do ar",probeFail:"probe falhou",outOfList:"fora da lista",
+  internal:"só interno",restarting:"reiniciando",pods7:"7 pods",booting:"ligando… 90 s",
+  auto:"automático",maint:"manutenção",frozen:"travou",restarted:"reiniciado",other:"outro",
+  loading:"carregando…",no:"não",yes:"sim",user:"usuário",group:"grupo",
+  authn:"OAuth / IdP",who:"quem é?",may:"RBAC ok?",rules:"SCC ok?",
+  rebuild:"novo build",old:"valor antigo",updated:"atualizado",private:"privado",
+  attacker:"invasor",rejected:"bloqueado",dataLost:"dados perdidos",empty:"vazio",
+  stuck:"preso no worker-1",busy:"ocupado",evicted:"despejado",refused:"barrado",
+  wrongNode:"foi para worker-2",noShell:"sem shell",removed:"removida",
+  anyPod:"qualquer pod",onePerNode:"1 por nó",starting:"iniciando",waiting:"esperando",
+  onlyCode:"só código mudou",signed:"✓ verificado",plainPwd:"texto puro",
+  gitRepo:"repositório Git",sourceCode:"código-fonte",s2iBuild:"build S2I",
+  imageReady:"imagem pronta",routeHttps:"HTTPS (TLS)",edgeTls:"TLS termina aqui",
+  passTls:"TLS até o pod",reencTls:"re-criptografa",randomUid:"UID aleatório",
+  rootBlocked:"UID 0 barrado",saAnyuid:"SA + anyuid",degraded:"Degraded",
+  healthy:"Available",updating:"Updating",rebooting:"reiniciando nó",
+  syncOk:"Synced",outOfSync:"OutOfSync",argocd:"ArgoCD",tekton:"Pipeline",reverted:"reverted",
+  tmplInject:"auto LimitRange",binaryBuild:"binary build",pullSec:"pull-secret OK",installPlan:"InstallPlan",clusterAdmin:"cluster-admin",
+  linuxKernel:"cgroups + SELinux",ociImage:"OCI image",k8sCore:"K8s Core",ocpPlatform:"OCP Platform",threeTier:"3-tier app",
+  mutating:"Mutating",validating:"Validating",userWorkload:"User Workload",etcdBackup:"etcd Backup",oadpVelero:"OADP / Velero"
+}};
+window.TXT.en={lbl:{
+  users:"users",server:"server",store:"store",version:"version?",queue:"queue",
+  whoRestarts:"who restarts?",whereRun:"where to run?",howUpdate:"how to update?",
+  want2web:"want 2 web",saved:"saved",score:"score 92",want4:"want 4 api",
+  pulling:"pulling…",down:"down",probeFail:"probe failed",outOfList:"off endpoints",
+  internal:"internal only",restarting:"restarting",pods7:"7 pods",booting:"booting… 90s",
+  auto:"automatic",maint:"maintenance",frozen:"frozen",restarted:"restarted",other:"other",
+  loading:"loading…",no:"no",yes:"yes",user:"user",group:"group",
+  authn:"OAuth / IdP",who:"who are you?",may:"RBAC ok?",rules:"SCC ok?",
+  rebuild:"new build",old:"old value",updated:"updated",private:"private",
+  attacker:"attacker",rejected:"blocked",dataLost:"data lost",empty:"empty",
+  stuck:"stuck on worker-1",busy:"busy",evicted:"evicted",refused:"kept off",
+  wrongNode:"went to worker-2",noShell:"no shell",removed:"removed",
+  anyPod:"any pod",onePerNode:"1 per node",starting:"starting",waiting:"waiting",
+  onlyCode:"code changed",signed:"✓ verified",plainPwd:"plain text",
+  gitRepo:"Git repo",sourceCode:"source code",s2iBuild:"S2I build",
+  imageReady:"image ready",routeHttps:"HTTPS (TLS)",edgeTls:"TLS ends here",
+  passTls:"TLS to pod",reencTls:"re-encrypts",randomUid:"random UID",
+  rootBlocked:"UID 0 blocked",saAnyuid:"SA + anyuid",degraded:"Degraded",
+  healthy:"Available",updating:"Updating",rebooting:"node rebooting",
+  syncOk:"Synced",outOfSync:"OutOfSync",argocd:"ArgoCD",tekton:"Pipeline",reverted:"reverted",
+  tmplInject:"auto LimitRange",binaryBuild:"binary build",pullSec:"pull-secret OK",installPlan:"InstallPlan",clusterAdmin:"cluster-admin",
+  linuxKernel:"cgroups + SELinux",ociImage:"OCI image",k8sCore:"K8s Core",ocpPlatform:"OCP Platform",threeTier:"3-tier app",
+  mutating:"Mutating",validating:"Validating",userWorkload:"User Workload",etcdBackup:"etcd Backup",oadpVelero:"OADP / Velero"
+}};

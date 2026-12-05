@@ -1,0 +1,13 @@
+{
+  "name": "openshift-visual",
+  "private": true,
+  "description": "Curso visual e interativo de Red Hat OpenShift (PT-BR / EN) para certificações EX280, EX288 e EX380.",
+  "type": "module",
+  "scripts": {
+    "serve": "node tests/tools/serve.mjs",
+    "test:i18n": "node tests/tools/i18n-parity.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

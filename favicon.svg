@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 54 54">
+  <!-- Brim -->
+  <ellipse cx="27" cy="36" rx="23" ry="7.5" fill="#ee0000" stroke="#211e1b" stroke-width="2.5"/>
+  <!-- Crown -->
+  <path d="M12 34 C12 22 15 13 21 12 C24 11.5 26 14 27 14 C28 14 30 11.5 33 12 C39 13 42 22 42 34 Z" fill="#ee0000" stroke="#211e1b" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- Hat band -->
+  <path d="M12.5 29 Q27 33 41.5 29 L42 34 Q27 38 12 34 Z" fill="#211e1b"/>
+</svg>
