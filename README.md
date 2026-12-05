@@ -2,9 +2,11 @@
 
 # OpenShift Visual
 
+[![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-Acessar%20Plataforma-EE0000?style=for-the-badge&logo=github)](https://helfstein-one.github.io/openshift-visual/)
+
 Plataforma interativa, visual e bilíngue (**PT-BR / EN**) sobre **Linux, Redes, APIs e Red Hat OpenShift Container Platform**, focada em aprendizado desde o zero absoluto até a preparação prática para as certificações **EX280**, **EX288** e **EX380** e arquiteturas distribuídas em produção.
 
-Acesse online no GitHub Pages: **[helfstein-one.github.io/openshift-visual](https://helfstein-one.github.io/openshift-visual/)**
+**Acesso online (GitHub Pages):** https://helfstein-one.github.io/openshift-visual/
 
 Inspirado na arquitetura estática e no motor isométrico do [kubernetes-visual](https://github.com/andrentfs/kubernetes-visual) (sem build step, HTML/CSS/JS puro).
 
