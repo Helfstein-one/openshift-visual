@@ -450,6 +450,10 @@ function runCmd(sb,cmd,uiHooks){
     const sv=sb.cluster.services.find(s=>host.startsWith(s.name));
     return{txt:`Server:   172.30.0.10\nAddress:  172.30.0.10#53\n\nName:   ${host}\nAddress: ${sv?sv.ip:'172.30.10.5'}`};
   }
+  if(c0==='ip'){
+    if(a[1]==='route'||a[1]==='r')return{txt:'default via 10.0.1.1 dev eth0 proto dhcp\n10.128.0.0/14 dev tun0 proto kernel scope link\n172.30.0.0/16 via 10.128.0.1 dev tun0'};
+    return{txt:'1: lo: <LOOPBACK,UP> mtu 65536\n    inet 127.0.0.1/8 scope host lo\n2: eth0: <BROADCAST,MULTICAST,UP> mtu 1500\n    inet 10.0.1.11/24 brd 10.0.1.255 scope global eth0\n3: tun0: <UP> mtu 1400\n    inet 10.128.0.14/23 scope global tun0'};
+  }
   if(c0==='exit'){
     if(sb.chrooted){sb.chrooted=false;return{txt:'exit'}}
     if(sb.debugNode){const n=sb.debugNode;sb.debugNode=null;return{txt:`Removing debug pod ${n}-debug ...`}}

@@ -1,9 +1,10 @@
 /* OpenShift Visual — js/term/lessons.js
    Dados do terminal simulado por lição e passo. */
 (function(){
-const LESSONS=['linuxbasics','containers','podsandworkers','planes','yamlapi','layers','abstractions','api','cluster','projects','builds','pods','workloads','rollout','appexamples','service','network','netpol','rbac','scc','config','storage','sched','operators','gitops','observability','nodefail','upgrades','trouble'];
+const LESSONS=['linuxbasics','netproxy','containers','podsandworkers','planes','yamlapi','layers','abstractions','api','cluster','projects','builds','pods','workloads','rollout','appexamples','distapps','service','network','netpol','rbac','scc','config','storage','sched','operators','gitops','observability','nodefail','upgrades','trouble'];
 const OV={
- linuxbasics:{all:{chips:['id','ps aux','curl http://api:8080']}},
+ linuxbasics:{all:{chips:['id','ps aux','ss -tulpn','curl http://api:8080']}},
+ netproxy:{all:{chips:['ip addr','nslookup api.loja-dev.svc.cluster.local','curl -v http://api:8080','oc get --raw /api/v1/namespaces']}},
  containers:{all:{chips:['crictl ps','oc get is']}},
  podsandworkers:{all:{chips:['oc get nodes','oc get pods -o wide']}},
  planes:{all:{chips:['oc get co','oc get pods','oc get nodes']}},
@@ -14,6 +15,7 @@ const OV={
  layers:{all:{chips:['oc get deploy,svc','oc get co,route,scc']}},
  abstractions:{all:{chips:['oc new-project loja','oc expose svc/web','oc get scc','oc new-app https://github.com/org/api']}},
  appexamples:{all:{chips:['oc status','oc new-app python:3.11~https://github.com/org/api','oc apply -f app-3tier.yaml','oc autoscale deploy/api --min=2 --max=6 --cpu-percent=70']}},
+ distapps:{all:{chips:['oc get managedclusters','oc get kafka,sts','oc get pods -A']}},
  cluster:{
   all:{chips:['oc get nodes','oc get co','oc get mcp','oc get pods -n openshift-apiserver']}
  },

@@ -2,9 +2,9 @@
    Estrutura das cenas das 19 lições (neutra em relação ao idioma).
    Textos ficam em i18n/pt.js e i18n/en.js. */
 window.LESSON_ORDER=[
-  'linuxbasics','containers','podsandworkers','planes','yamlapi',
+  'linuxbasics','netproxy','containers','podsandworkers','planes','yamlapi',
   'intro','layers','abstractions','api','cluster',
-  'projects','builds','pods','workloads','rollout','appexamples',
+  'projects','builds','pods','workloads','rollout','appexamples','distapps',
   'service','network','netpol',
   'rbac','scc','config',
   'storage','sched','operators','gitops','observability',
@@ -31,6 +31,15 @@ linuxbasics:{min:12,lvl:'beg',mod:0,steps:[
  {k:'conceito',cmd:'curl http://api:8080',s:()=>({e:[blk('dns',...at(14,-18),'violet','DNS',{s:2,h:28,ic:'globe'}),node(1,{lb:'10.0.1.11'}),pod('w',1,0,'web','web :80',{ic:'web'}),pod('a',1,3,'ok','api :8080')],f:[['w','dns',1],['w','a',2]]})},
  {k:'conceito',s:()=>({e:[node(0,{lb:'VM (OS inteiro)'}),node(2,{lb:'Linux (Processos)'}),pod('vm',0,1,'other','Guest OS',{ic:'srv'}),pod('pr',2,1,'new','App isolado',{ic:'box'})]})},
  {k:'resumo',s:()=>({e:[blk('hw',...at(4,-16),'paper','CPU / RAM / Disco',{s:2,h:28,ic:'srv'}),blk('kr',...at(13,-16),'violet','Kernel + systemd',{s:2.1,h:30,ic:'loop'}),blk('net',...at(22,-16),'orange','IP + Porta + DNS',{s:2.1,h:30,ic:'globe'})],f:[['hw','kr',2],['kr','net',2]]})}
+]},
+
+netproxy:{min:14,lvl:'beg',mod:0,steps:[
+ {k:'conceito',cmd:'ip addr',s:()=>({e:[blk('pub',...at(5,-16),'orange','IP Público + NAT',{s:2.1,h:30,ic:'globe'}),blk('dns',...at(15,-16),'violet','DNS :53',{s:2,h:28,ic:'globe'}),blk('priv',...at(24,-16),'blue','CIDR 10.128.0.0/14',{s:2.1,h:30,ic:'srv'})],f:[['pub','dns',1],['pub','priv',2]]})},
+ {k:'conceito',s:()=>({e:[UE(5),blk('fp',...at(8,-14),'paper','Forward Proxy',{s:2,h:28,ic:'shield'}),blk('rp',...at(17,-14),'orange','Reverse Proxy / LB',{s:2.2,h:32,ic:'globe'}),...wNodes(),pod('a0',0,1,'ok','api :8080')],f:[['u','rp',2,'tls'],['rp','a0',2]]})},
+ {k:'conceito',cmd:'curl -v http://api:8080',s:()=>({e:[blk('cli',...at(5,-16),'blue','GET /orders (Headers + JSON)',{s:2.2,h:32,ic:'term'}),blk('srv',...at(21,-16),'green','200 OK / 401 / 503',{s:2.2,h:32,ic:'api'})],f:[['cli','srv',2,'tls']]})},
+ {k:'conceito',s:()=>({e:[blk('rest',...at(4,-16),'blue','REST (HTTP/JSON)',{s:2,h:28,ic:'api'}),blk('gql',...at(12,-16),'violet','GraphQL / gRPC',{s:2,h:28,ic:'loop'}),blk('ws',...at(20,-16),'green','WebSocket / Events',{s:2,h:28,ic:'globe'})],f:[['rest','gql',1],['gql','ws',1]]})},
+ {k:'conceito',cmd:'oc get --raw /api/v1/namespaces',s:()=>({e:[UE(6),ING(),SVE('ClusterIP'),...wNodes(),pod('a0',1,1,'ok','api :8080'),blk('ap',...at(24,-16),'violet','API Server (REST)',{s:2.1,h:30,ic:'api'})],f:[['u','ing',2,'tls'],['ing','sv',2],['sv','a0',2],['a0','ap',1]]})},
+ {k:'resumo',s:()=>({e:[blk('ip',...at(4,-16),'blue','IP + CIDR + DNS',{s:2,h:28,ic:'globe'}),blk('px',...at(13,-16),'orange','Reverse Proxy + TLS',{s:2,h:28,ic:'shield'}),blk('ap',...at(22,-16),'green','REST / gRPC / WS',{s:2,h:28,ic:'api'})],f:[['ip','px',2],['px','ap',2]]})}
 ]},
 
 containers:{min:11,lvl:'beg',mod:0,steps:[
@@ -152,6 +161,14 @@ appexamples:{min:12,lvl:'int',mod:2,steps:[
  {k:'conceito',cmd:'oc apply -f allow-api-to-db.yaml',s:()=>({e:[blk('np',...at(22,-14),'green','NetworkPolicy',{s:2.2,h:30,ic:'shield'}),...wNodes(),pod('w',0,1,'web','web',{ic:'web'}),pod('a',1,1,'ok','api'),pod('d',2,1,'ok','db-0',{ic:'db'})],f:[['w','a',2],['a','d',2]]})},
  {k:'conceito',cmd:'oc autoscale deploy/api --min=2 --max=6 --cpu-percent=70',s:()=>({e:[UE(9),ING(),blk('hpa',...at(6,-14),'violet','HPA',{s:2,h:28,ic:'gauge'}),...wNodes(),pod('a0',0,1,'ok','api',{m:84}),pod('a1',1,1,'new','api')],f:[['u','ing',3,'tls'],['ing','a0',2,'heavy'],['hpa','a1',2]]})},
  {k:'resumo',s:()=>({e:[bigNode(),podSlab('pd','blue','pod · api'),blk('in',4,3.6,'yellow','init: wait-db',{z:22,s:2,h:30,ic:'loop'}),blk('ap',9.6,2.2,'orange','api',{z:22,s:2,h:30,ic:'box'}),blk('sc',6.8,5.0,'violet','log-sidecar',{z:22,s:1.9,h:28,ic:'log'})],f:[['in','ap',2],['ap','sc',2]]})}
+]},
+
+distapps:{min:14,lvl:'int',mod:2,steps:[
+ {k:'conceito',cmd:'oc get managedclusters',s:()=>({e:[blk('hub',...at(14,-18),'violet','Hub Cluster (ACM / GitOps)',{s:2.3,h:34,ic:'shield'}),blk('ed1',...at(4,-12),'blue','Edge Factory (SNO)',{s:2,h:28,ic:'srv'}),blk('ed2',...at(23,-12),'blue','Edge Store (MicroShift)',{s:2,h:28,ic:'srv'})],f:[['hub','ed1',2,'tls'],['hub','ed2',2,'tls']]})},
+ {k:'conceito',cmd:'oc get kafka,sts',s:()=>({e:[blk('kf',...at(6,-16),'orange','AMQ Streams (Kafka)',{s:2.2,h:32,ic:'loop'}),...wNodes(),pod('c0',0,1,'ok','consumer-1'),pod('c1',1,1,'ok','consumer-2'),pod('sp',2,1,'new','spark / AI',{ic:'db'})],f:[['kf','c0',2],['kf','c1',2],['c0','sp',1]]})},
+ {k:'conceito',s:()=>({e:[blk('plc',...at(4,-16),'yellow','Sensores / PLC (OPC-UA)',{s:2,h:28,ic:'srv'}),blk('mq',...at(14,-16),'orange','MQTT Broker (Edge)',{s:2.1,h:30,ic:'globe'}),blk('ts',...at(24,-16),'green','InfluxDB + Grafana',{s:2.1,h:30,ic:'db'})],f:[['plc','mq',2],['mq','ts',2]]})},
+ {k:'conceito',s:()=>({e:[blk('ev',...at(6,-16),'violet','Evento / Webhook',{s:2,h:28,ic:'loop'}),...wNodes(),pod('fn',1,1,'new','Knative 0→N',{ic:'box'})],f:[['ev','fn',2]]})},
+ {k:'resumo',s:()=>({e:[blk('ed',...at(4,-16),'yellow','Edge / IIoT',{s:2,h:28,ic:'srv'}),blk('st',...at(13,-16),'orange','Kafka Streaming',{s:2,h:28,ic:'loop'}),blk('ai',...at(22,-16),'green','Analytics + Graficos',{s:2,h:28,ic:'db'})],f:[['ed','st',2],['st','ai',2]]})}
 ]},
 
 service:{min:11,lvl:'beg',mod:3,steps:[
