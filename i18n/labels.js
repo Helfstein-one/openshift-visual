@@ -24,7 +24,8 @@ window.TXT.pt={lbl:{
   syncOk:"Synced",outOfSync:"OutOfSync",argocd:"ArgoCD",tekton:"Pipeline",reverted:"reverted",
   tmplInject:"auto LimitRange",binaryBuild:"binary build",pullSec:"pull-secret OK",installPlan:"InstallPlan",clusterAdmin:"cluster-admin",
   linuxKernel:"cgroups + SELinux",ociImage:"OCI image",k8sCore:"K8s Core",ocpPlatform:"OCP Platform",threeTier:"3-tier app",
-  mutating:"Mutating",validating:"Validating",userWorkload:"User Workload",etcdBackup:"etcd Backup",oadpVelero:"OADP / Velero"
+  mutating:"Mutating",validating:"Validating",userWorkload:"User Workload",etcdBackup:"Backup etcd",oadpVelero:"OADP / Velero",
+  kernelMgr:"gerente do hardware",permUid:"UID / GID / rwx",frozenRecipe:"receita congelada",dataPlane:"Data Plane",controlPlane:"Control Plane",desiredState:"estado desejado"
 }};
 window.TXT.en={lbl:{
   users:"users",server:"server",store:"store",version:"version?",queue:"queue",
@@ -49,5 +50,6 @@ window.TXT.en={lbl:{
   syncOk:"Synced",outOfSync:"OutOfSync",argocd:"ArgoCD",tekton:"Pipeline",reverted:"reverted",
   tmplInject:"auto LimitRange",binaryBuild:"binary build",pullSec:"pull-secret OK",installPlan:"InstallPlan",clusterAdmin:"cluster-admin",
   linuxKernel:"cgroups + SELinux",ociImage:"OCI image",k8sCore:"K8s Core",ocpPlatform:"OCP Platform",threeTier:"3-tier app",
-  mutating:"Mutating",validating:"Validating",userWorkload:"User Workload",etcdBackup:"etcd Backup",oadpVelero:"OADP / Velero"
+  mutating:"Mutating",validating:"Validating",userWorkload:"User Workload",etcdBackup:"etcd Backup",oadpVelero:"OADP / Velero",
+  kernelMgr:"hardware manager",permUid:"UID / GID / rwx",frozenRecipe:"frozen recipe",dataPlane:"Data Plane",controlPlane:"Control Plane",desiredState:"desired state"
 }};

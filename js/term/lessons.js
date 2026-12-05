@@ -1,8 +1,11 @@
 /* OpenShift Visual — js/term/lessons.js
    Dados do terminal simulado por lição e passo. */
 (function(){
-const LESSONS=['layers','abstractions','api','cluster','projects','builds','pods','workloads','rollout','appexamples','service','network','netpol','rbac','scc','config','storage','sched','operators','gitops','observability','nodefail','upgrades','trouble'];
+const LESSONS=['podsandworkers','planes','yamlapi','layers','abstractions','api','cluster','projects','builds','pods','workloads','rollout','appexamples','service','network','netpol','rbac','scc','config','storage','sched','operators','gitops','observability','nodefail','upgrades','trouble'];
 const OV={
+ podsandworkers:{all:{chips:['oc get nodes','oc get pods -o wide']}},
+ planes:{all:{chips:['oc get co','oc get pods','oc get nodes']}},
+ yamlapi:{all:{chips:['oc whoami','oc create deploy api --image=nginx --dry-run=client -o yaml','oc apply -f deployment.yaml']}},
  api:{all:{chips:['oc api-resources','oc explain route.spec.tls','ls','cat route-edge.yaml']}},
  observability:{all:{chips:['oc get pods -n openshift-monitoring','oc apply -f servicemonitor.yaml','cat servicemonitor.yaml']}},
  upgrades:{all:{chips:['oc get clusterversion','oc adm upgrade','oc debug node/master-1']}},

@@ -55,8 +55,81 @@ ui:{
 },
 kinds:{contexto:'Context',problema:'Problem',solucao:'Solution',conceito:'Concept',tradeoff:'Trade-off',resumo:'Summary'},
 lv:{beg:'Beginner',int:'Intermediate',adv:'Advanced'},
-mods:['OpenShift Fundamentals','Workloads & Builds','Networking & Exposure','Security, Identity & SCC','Storage, Scale & Platform','Operations & Troubleshooting'],
+mods:['Infrastructure Basics','OpenShift Fundamentals','Workloads & Builds','Networking & Exposure','Security, Identity & SCC','Storage, Scale & Platform','Operations & Troubleshooting'],
 les:{
+linuxbasics:{
+  t:'Linux Basics for Infrastructure',
+  lede:'Everything a beginner needs to know about Linux, processes, permissions, ports and networking before diving into containers and OpenShift.',
+  ml:['Layer','Resource','Isolation','In OCP'],
+  goals:[['Understand the Linux Kernel role over hardware',1],['Know what processes, PIDs and services (systemd) are',2],['Understand root, UID/GID and rwx permissions',3],['Understand IP, TCP Ports and DNS',4]],
+  exam:{t:['On EX280 and EX288, many app errors (Permission Denied, Connection Refused) come from Linux permissions (UID/GID) or ports < 1024.'],c:['id','ps aux','curl http://api:8080']},
+  steps:[
+    {n:'Linux Kernel',h:'The Kernel is the hardware manager',p:['A server is just a computer without a monitor (CPU, RAM, disk and NIC). The Linux Kernel talks directly to these components.','No program accesses memory or the network card directly: it asks the Kernel, which shares CPU time and prevents one program from corrupting another.'],key:'Every Linux container still runs on top of a Linux Kernel. Understanding this demystifies 80% of modern infrastructure.',m:['Hardware','CPU + RAM','Kernel','RHCOS']},
+    {n:'Processes & systemd',h:'Processes, PIDs and background services',p:['When you run a program in Linux, it becomes a process with a unique PID. The first process started at boot is PID 1 (usually systemd).','Server programs (databases, NGINX or kubelet) run headless in the background as services (daemons) supervised by systemd.'],cmd:'ps aux',m:['OS','PID 1..N','Process','systemd']},
+    {n:'Users & Permissions',h:'root (UID 0), regular user and rwx',p:['Every process and file in Linux belongs to a User (UID) and a Group (GID). Each file has Read (r), Write (w) and Execute (x) permissions for Owner, Group and Others.','root has UID 0 and full control. For security, OpenShift blocks UID 0 by default and runs containers with a high random UID and GID 0.'],cmd:'id',warn:'If a folder inside a container only allows root writes, the app fails on OpenShift with "Permission Denied".',m:['Security','UID / GID','rwx','SCC']},
+    {n:'IP, Port & DNS',h:'How programs find each other (IP, Port, DNS)',p:['Each server or Pod gets an IP address (like a street address). Inside it, multiple programs run simultaneously on different Ports (like apartments: 80 HTTP, 443 HTTPS, 8080 app, 5432 Postgres).','Because memorizing IPs is hard, DNS works like a phonebook: you call "api" and DNS resolves it to 10.128.0.14.'],cmd:'curl http://api:8080',m:['Network','IP + Port','DNS','Service']},
+    {n:'VM vs Process',h:'Virtual Machine vs Isolated Process',p:['A Virtual Machine (VM) simulates an entire computer: it has its own OS, its own Kernel and uses gigabytes of RAM even when idle.','An isolated Linux process shares the host Kernel and starts in milliseconds. That is the exact foundation of containers.'],m:['Virtualization','VM vs Proc','Kernel','Lightweight']},
+    {n:'Summary',h:'Map: Linux → OpenShift',p:['Nothing in Kubernetes/OpenShift is magic: everything builds on these core Linux blocks.'],tbl:{h:['Linux Concept','Simple Analogy','Where it appears in OpenShift'],r:[['Linux Kernel','Building manager (hardware)','Core of RHCOS node'],['PID / systemd','Staff working','kubelet and cri-o on the node'],['UID / GID / rwx','Badge and room keys','restricted-v2 SCC (random UID)'],['IP + Port + DNS','Street + Apt + Phonebook','Pod IP, Service and OpenShift DNS']]},m:['Linux Base','Complete','Ready','+Next']}
+  ]
+},
+containers:{
+  t:'What is a Container & Image?',
+  lede:'From "works on my machine" to OCI images, cgroups, namespaces, CRI-O and Registries.',
+  ml:['Concept','Size','Boot','Location'],
+  goals:[['Understand why containers were invented',1],['Distinguish Image (recipe) from Container (running)',2],['Know how namespaces and cgroups isolate a container',3],['Compare Container vs Virtual Machine',4]],
+  exam:{t:['In OpenShift 4, CRI-O pulls images and runs containers on worker nodes (not the Docker Daemon).'],c:['crictl ps']},
+  examD:{t:['On EX288 you build images with UBI + S2I/Dockerfile and push to the Internal Registry.'],c:['oc get is']},
+  steps:[
+    {n:'The problem',h:'“Works on my machine!”',p:['You write a Python 3.11 API on your laptop. When you copy the code to production, the server has Python 3.8 and older libraries. The app crashes.','Installing dependencies directly on servers causes conflicts when two apps need different versions of the same library.'],warn:'Shared dependencies on a single server are a recipe for production outages.',m:['Bare code','—','—','!Breaks']},
+    {n:'OCI Image',h:'Image: the frozen layered recipe',p:['A container image (OCI standard) packages everything the app needs into one immutable layered file: minimal base OS (e.g. Red Hat UBI) + runtime/libraries + your code.','An image is read-only and static — like a frozen recipe or ready-to-run installer.'],key:'Build the image once and it runs identically on your laptop, staging and OpenShift.',m:['Image','~50–200 MB','Static','Registry']},
+    {n:'Container',h:'Container: the running image on Linux',p:['When you start an image, Linux creates an isolated process called a Container. Three Kernel features make it work:','1) Namespaces: give the app its own view of disk, network and processes. 2) cgroups: cap CPU and RAM usage. 3) SELinux: blocks access to other containers.'],cmd:'crictl ps',m:['Container','~50 MB','< 1 second','Worker']},
+    {n:'Container vs VM',h:'A Container is NOT a Virtual Machine',p:['A VM boots a full Kernel and OS (taking tens of seconds and gigabytes of RAM). A container shares the host Linux Kernel and isolates just the app.'],tbl:{h:['Feature','Virtual Machine (VM)','Container'],r:[['Operating System','Full OS per VM','Shares host Kernel'],['Typical size','Several GBs','Tens of MBs'],['Boot time','30s to minutes','Milliseconds to 1s'],['Density per server','Tens','Hundreds']]},m:['Comparison','MBs vs GBs','< 1s','+Efficient']},
+    {n:'Registry & CRI-O',h:'Registry: the image supermarket',p:['Where are images stored so any server can pull them? In a Registry (like Quay.io, Docker Hub, registry.redhat.io or OpenShift Internal Registry).','On OpenShift workers, the CRI-O runtime pulls the image and starts the container.'],m:['Registry','OCI','< 1s','Quay / OCP']},
+    {n:'Summary',h:'Summary: Image → Registry → Container',p:['Package your app into an Image, push to a Registry, and CRI-O turns it into an isolated Container on any server.'],m:['Flow','Lightweight','Fast','+Ready']}
+  ]
+},
+podsandworkers:{
+  t:'What is a Pod, Worker & Node?',
+  lede:'Why Kubernetes does not manage bare containers, what lives inside a Pod, and the role of Worker nodes.',
+  ml:['Element','Analogy','Own IP?','Lifespan'],
+  goals:[['Understand what a Node and a Worker are',1],['Understand why Pods wrap Containers',2],['Distinguish single-container vs multi-container Pods',3],['Understand why Pods are disposable',4]],
+  exam:{t:['In the exam, commands like oc get pods -o wide show which Worker each Pod runs on and its IP address.'],c:['oc get nodes','oc get pods -o wide']},
+  steps:[
+    {n:'Node / Worker',h:'Node and Worker: the machines running everything',p:['A cluster is a group of networked computers. Each machine is called a Node.','The nodes where user applications actually run are Workers. They provide CPU, RAM and disk for containers.'],cmd:'oc get nodes',m:['Worker','Building','Host IP','Durable']},
+    {n:'What is a Pod',h:'Pod: the container’s apartment',p:['Kubernetes and OpenShift never schedule bare containers — they always wrap them in a shell called a Pod.','A Pod is the smallest unit in Kubernetes: it gives the container its own cluster IP, mounted storage and security rules (SCC).'],cmd:'oc get pods -o wide',key:'Think of it like this: Container = resident; Pod = apartment with its own IP; Worker = the building.',m:['Pod','Apartment','10.128.0.14','Ephemeral']},
+    {n:'1 or + containers',h:'When does a Pod have more than 1 container?',p:['90% of the time, 1 Pod = 1 Container. Sometimes a helper container must share the same apartment (same localhost IP and folder):','• initContainer: runs and finishes before the main app (e.g. wait for DB).\n• sidecar: runs alongside the app (e.g. ship logs to Loki).'],m:['Multi-container','Roommates','localhost','Ephemeral']},
+    {n:'Ephemeral Pods',h:'Pods are disposable (never rely on a Pod IP)',p:['If a Pod crashes or a Worker reboots, Kubernetes does NOT repair the old Pod: it deletes it and creates a brand-new Pod with a new name and new IP.','That is why no app should hardcode a Pod IP — always use a Service (which gives a stable name and IP).'],warn:'Data saved only inside the container disappears when the Pod is recreated. Use a PVC for persistence.',m:['Disposable','Cattle','IP changes','!Ephemeral']},
+    {n:'Summary',h:'Summary: Worker × Pod × Container',p:['The Worker is the physical/VM machine; the Pod is the network/volume wrapper managed by the cluster; the Container is your running app process.'],tbl:{h:['Piece','What it is','Analogy'],r:[['Worker (Node)','Machine with CPU/RAM/RHCOS','The building'],['Pod','Smallest K8s unit (IP + volumes)','The apartment'],['Container','Isolated process running the image','The resident']]},m:['3 levels','Clear','Ready','+Mastered']}
+  ]
+},
+planes:{
+  t:'Control Plane vs Data Plane',
+  lede:'The foundational architecture of every modern cluster: who makes decisions (Control Plane) vs who executes and serves users (Data Plane).',
+  ml:['Plane','Role','Components','If it fails…'],
+  goals:[['Separate Control Plane (brain) from Data Plane (muscles)',1],['Know the 4 pillars of the Control Plane',2],['Know the Data Plane components on Workers',3],['Understand the impact when either plane fails',4]],
+  exam:{t:['On EX280, oc get co checks Control Plane operators and oc get nodes checks Master and Worker nodes.'],c:['oc get co','oc get nodes']},
+  steps:[
+    {n:'Two Planes',h:'Why separate Management from Execution?',p:['In a restaurant, the manager takes orders and coordinates staff; cooks prepare the dishes. Mixing pans onto the order desk causes chaos.','Every Kubernetes/OpenShift cluster splits into two planes: Control Plane (decides and watches) and Data Plane (runs apps and serves user traffic).'],key:'Control Plane = brain / decisions. Data Plane = muscles / execution and traffic.',m:['Architecture','Decision × Action','2 planes','Separated']},
+    {n:'Control Plane',h:'Control Plane: the 4 brain components',p:['Runs on Master nodes and never runs user workloads:','• API Server: the single front door for every oc/kubectl command.\n• etcd: key-value database storing the official cluster state.\n• Scheduler: picks which Worker runs a new Pod.\n• Controller Manager: compares desired × actual and fixes diffs.'],cmd:'oc get co',m:['Control Plane','Decides & watches','API/etcd/Sched','No changes']},
+    {n:'Data Plane',h:'Data Plane: where users and apps live',p:['Consists of Worker nodes and the network/ingress layer:','• kubelet: agent on each Worker keeping Pods running.\n• CRI-O: runs the containers.\n• OVN-Kubernetes: connects Pods across Workers.\n• HAProxy Router: receives user HTTP/HTTPS traffic and routes to Pods.'],cmd:'oc get pods',m:['Data Plane','Runs & serves','Workers + Router','App down']},
+    {n:'What if it fails?',h:'Trade-off: what if the Control Plane goes down?',p:['If the API Server or entire Control Plane stops for a few minutes, Pods already running on the Data Plane KEEP serving users normally!','What stops is the ability to change the cluster: you cannot run oc apply, scale or recreate a crashed Pod until Control Plane recovers.'],warn:'That is why production OpenShift Control Planes always run across 3 Master nodes (High Availability).',m:['!CP down','App stays up','Data Plane OK','No scaling']},
+    {n:'Summary',h:'Summary: Control Plane × Data Plane',p:['Understanding this split explains why oc commands talk to the API Server while end users talk to the Router and Workers.'],tbl:{h:['Plane','Where it runs','Core components','Role'],r:[['Control Plane','Master nodes','API Server, etcd, Scheduler, Controllers','Orchestrate and store state'],['Data Plane','Worker nodes','kubelet, CRI-O, OVN-K8s, HAProxy Router','Run containers and serve traffic']]},m:['2 planes','Complete','HA 3 Masters','+Clear']}
+  ]
+},
+yamlapi:{
+  t:'YAML, API & Declarative State',
+  lede:'Why we write YAML files, what the OpenShift API is, and how the declarative model keeps everything running.',
+  ml:['Format','Model','Target','Reconciliation'],
+  goals:[['Understand what an API is in OpenShift',1],['Distinguish Imperative vs Declarative mode',2],['Read any YAML without fear (apiVersion, kind, metadata, spec)',3],['Follow the oc apply → API → etcd → Controllers flow',4]],
+  exam:{t:['In the exam you combine both worlds: generate YAML fast with --dry-run=client -o yaml, tweak fields and apply with oc apply -f.'],c:['oc whoami','oc create deploy api --image=nginx --dry-run=client -o yaml','oc apply -f deployment.yaml']},
+  steps:[
+    {n:'What is an API',h:'API: the waiter between you and the cluster',p:['API (Application Programming Interface) is a communication contract. When you run `oc get pods`, the `oc` CLI sends an HTTPS request to the API Server and gets JSON back.','The Web Console, the `oc` CLI and Operators all talk to the exact same API.'],cmd:'oc whoami',m:['JSON / HTTP','Contract','API Server','Automated']},
+    {n:'Imperative vs Declarative',h:'Giving orders (Imperative) vs Describing the goal (Declarative)',p:['• Imperative: step-by-step commands ("start 1 container now, then another"). If something crashes later, nobody remembers the steps.\n• Declarative: you submit a file stating the desired end state ("I want 3 replicas of api:1.0"). The cluster chases that state forever.'],key:'Quick commands like `oc new-app` or `oc expose` are great for speed, but in production everything becomes declarative YAML in Git.',m:['YAML','Declarative','Desired state','+Reliable']},
+    {n:'YAML Anatomy',h:'Reading any YAML in 4 blocks',p:['YAML is just structured text using spaces for indentation (never Tab!). Every Kubernetes/OpenShift manifest has 4 main blocks:','1) apiVersion: API group/version (e.g. apps/v1).\n2) kind: object type (Deployment, Route, Service).\n3) metadata: name, Project (namespace) and labels.\n4) spec: what you want it to do (replicas, image, ports).'],m:['YAML','4 blocks','Spaces (2)','Standard']},
+    {n:'oc apply',h:'From your YAML file to running Pods',p:['When you run `oc apply -f deployment.yaml`, `oc` sends the YAML to the API Server, which checks permissions (RBAC/SCC), writes the desired state to `etcd`, and Controllers spawn Pods on Workers.'],cmd:'oc apply -f deployment.yaml',m:['YAML','oc apply','API + etcd','+Reconciled']},
+    {n:'Summary',h:'Summary: YAML + API + Reconciliation',p:['YAML is the language of desired state; the API is the single entry door; Controllers ensure reality never drifts from your YAML.'],tbl:{h:['YAML Block','Purpose','Example'],r:[['apiVersion','API group and version','apps/v1 or route.openshift.io/v1'],['kind','Object type','Deployment, Service, Route'],['metadata','Identity and labels','name: api, namespace: loja-dev'],['spec','Desired configuration','replicas: 3, image: quay.io/org/api:1.0']]},m:['YAML','API','Declarative','+Ready']}
+  ]
+},
 intro:{
   t:'Why OpenShift?',
   lede:'From plain Kubernetes to a complete enterprise-ready container platform: what OpenShift adds.',
@@ -411,6 +484,11 @@ trouble:{
 }
 },
 cap:{
+  linuxbasics:['The Linux Kernel manages server CPU, memory, disk and network.','Processes (PID) running in the background supervised by systemd.','root user (UID 0) vs regular user (UID 1000) and rwx permissions.','DNS translates names to IPs and ports separate services on the same host.','VM simulates a whole computer; isolated process shares the Kernel.','Core Linux building blocks powering OpenShift.'],
+  containers:['Without containers, version mismatches between laptop and server break apps.','OCI Image packages base OS + libraries + code in read-only layers.','Container is a Linux process isolated by namespaces, cgroups and SELinux.','VM (GBs, slow boot) vs Container (MBs, millisecond boot).','Registry stores images and CRI-O pulls them onto workers.','Full cycle: Registry → OCI Image → CRI-O Container.'],
+  podsandworkers:['Workers are the machines running applications in the cluster.','Pod is the wrapper around the container, with its own IP and volumes.','Multi-container Pod: main app + sidecar sharing localhost.','Pods are disposable: when they die, new ones spawn with a new IP.','Hierarchy: Worker → Pod → Container.'],
+  planes:['Control Plane (management) separated from Data Plane (execution).','Control Plane: API Server, etcd, Scheduler and Controllers.','Data Plane: Workers, CRI-O, OVN-K8s and HAProxy Router serving users.','If Control Plane goes down, apps on the Data Plane keep serving traffic.','Complete view: Control Plane decides, Data Plane executes.'],
+  yamlapi:['oc sends HTTP/JSON requests to the API Server.','Imperative (commands) vs Declarative (desired-state YAML).','The 4 YAML blocks: apiVersion, kind, metadata and spec.','oc apply writes to etcd and controllers create Pods on workers.','Full flow: YAML → API Server → etcd → running Pods.'],
   intro:['A single server handling users.','Without an orchestrator, failures and updates require manual intervention.','OpenShift control plane takes over orchestration of RHCOS workers.','oc new-app automates BuildConfig, ImageStream, Deployment and Route.','Full flow: users → Router → Pods on workers.'],
   layers:['Linux kernel (cgroups, namespaces, SELinux) on an RHCOS node.','CRI-O running containers from OCI images.','Kubernetes core managing Pods, Deployments and Services.','OpenShift enterprise layer: Routes, OAuth, SCC, S2I and OLM.','Complete view of all 4 stack layers.'],
   abstractions:['Namespace (K8s) vs Project (OpenShift with RBAC and UID range).','Ingress (K8s) vs Route (built-in HAProxy Router with TLS).','Pod Security Standards (K8s) vs SCC (restricted-v2 by default).','External Dockerfile vs S2I BuildConfig + ImageStream.','Full equivalence between Kubernetes and OpenShift.'],
