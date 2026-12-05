@@ -244,7 +244,54 @@ COPY . .
 RUN chgrp -R 0 /app && chmod -R g=u /app
 USER 1001
 EXPOSE 8080
-CMD ["gunicorn", "-b", "0.0.0.0:8080", "app:app"]`
+CMD ["gunicorn", "-b", "0.0.0.0:8080", "app:app"]`,
+ 'pvc-dados.yaml':`apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: dados-pvc
+spec:
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: gp3-csi
+  resources:
+    requests:
+      storage: 10Gi`,
+ 'quota-limits.yaml':`apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: loja-quota
+spec:
+  hard:
+    pods: "10"
+    requests.cpu: "2"
+    limits.memory: "4Gi"`,
+ 'argocd-app.yaml':`apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: loja-prod
+  namespace: openshift-gitops
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/org/gitops-loja
+    targetRevision: main
+    path: overlays/prod
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: loja-prod
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true`,
+ 'kustomization.yaml':`apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+- ../../base
+patches:
+- target: { kind: Deployment, name: api }
+  patch: |-
+    - op: replace
+      path: /spec/replicas
+      value: 4`
 };
 
 const LS={
@@ -256,6 +303,10 @@ const LS={
  netpol:['deny-all.yaml','allow-web-to-db.yaml'],
  service:['route-edge.yaml'],
  rbac:['oauth-htpasswd.yaml'],
+ config:['kustomization.yaml','downward-api.yaml'],
+ storage:['pvc-dados.yaml'],
+ sched:['quota-limits.yaml'],
+ gitops:['argocd-app.yaml'],
  operators:['servicemonitor.yaml'],
  observability:['servicemonitor.yaml'],
  api:['route-edge.yaml','downward-api.yaml']
