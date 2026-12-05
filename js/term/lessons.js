@@ -201,11 +201,57 @@ spec:
   endpoints:
   - port: web
     path: /metrics
-    interval: 15s`
+    interval: 15s`,
+ 'proxy-cluster.yaml':`apiVersion: config.openshift.io/v1
+kind: Proxy
+metadata:
+  name: cluster
+spec:
+  httpProxy: http://proxy.empresa.local:3128
+  httpsProxy: http://proxy.empresa.local:3128
+  noProxy: .cluster.local,.svc,10.128.0.0/14,172.30.0.0/16`,
+ 'kafka-cluster.yaml':`apiVersion: kafka.strimzi.io/v1beta2
+kind: Kafka
+metadata:
+  name: eventos-cluster
+  namespace: dados
+spec:
+  kafka:
+    replicas: 3
+    storage:
+      type: persistent-claim
+      size: 100Gi
+      class: gp3-csi`,
+ 'knative-service.yaml':`apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: processa-alerta
+  namespace: iiot
+spec:
+  template:
+    metadata:
+      annotations:
+        autoscaling.knative.dev/min-scale: "0"
+        autoscaling.knative.dev/max-scale: "20"
+    spec:
+      containers:
+      - image: quay.io/org/iiot-worker:1.0`,
+ 'Containerfile':`FROM registry.access.redhat.com/ubi9/python-311:latest
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY . .
+RUN chgrp -R 0 /app && chmod -R g=u /app
+USER 1001
+EXPOSE 8080
+CMD ["gunicorn", "-b", "0.0.0.0:8080", "app:app"]`
 };
 
 const LS={
  _default:['deployment.yaml','route-edge.yaml','app-3tier.yaml'],
+ netproxy:['proxy-cluster.yaml','route-edge.yaml'],
+ containers:['Containerfile','deployment.yaml'],
+ distapps:['kafka-cluster.yaml','knative-service.yaml'],
  appexamples:['app-3tier.yaml','downward-api.yaml','route-edge.yaml'],
  netpol:['deny-all.yaml','allow-web-to-db.yaml'],
  service:['route-edge.yaml'],

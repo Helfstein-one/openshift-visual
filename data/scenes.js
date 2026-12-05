@@ -34,12 +34,12 @@ linuxbasics:{min:12,lvl:'beg',mod:0,steps:[
 ]},
 
 netproxy:{min:14,lvl:'beg',mod:0,steps:[
- {k:'conceito',cmd:'ip addr',s:()=>({e:[blk('pub',...at(5,-16),'orange','IP Público + NAT',{s:2.1,h:30,ic:'globe'}),blk('dns',...at(15,-16),'violet','DNS :53',{s:2,h:28,ic:'globe'}),blk('priv',...at(24,-16),'blue','CIDR 10.128.0.0/14',{s:2.1,h:30,ic:'srv'})],f:[['pub','dns',1],['pub','priv',2]]})},
- {k:'conceito',s:()=>({e:[UE(5),blk('fp',...at(8,-14),'paper','Forward Proxy',{s:2,h:28,ic:'shield'}),blk('rp',...at(17,-14),'orange','Reverse Proxy / LB',{s:2.2,h:32,ic:'globe'}),...wNodes(),pod('a0',0,1,'ok','api :8080')],f:[['u','rp',2,'tls'],['rp','a0',2]]})},
- {k:'conceito',cmd:'curl -v http://api:8080',s:()=>({e:[blk('cli',...at(5,-16),'blue','GET /orders (Headers + JSON)',{s:2.2,h:32,ic:'term'}),blk('srv',...at(21,-16),'green','200 OK / 401 / 503',{s:2.2,h:32,ic:'api'})],f:[['cli','srv',2,'tls']]})},
- {k:'conceito',s:()=>({e:[blk('rest',...at(4,-16),'blue','REST (HTTP/JSON)',{s:2,h:28,ic:'api'}),blk('gql',...at(12,-16),'violet','GraphQL / gRPC',{s:2,h:28,ic:'loop'}),blk('ws',...at(20,-16),'green','WebSocket / Events',{s:2,h:28,ic:'globe'})],f:[['rest','gql',1],['gql','ws',1]]})},
- {k:'conceito',cmd:'oc get --raw /api/v1/namespaces',s:()=>({e:[UE(6),ING(),SVE('ClusterIP'),...wNodes(),pod('a0',1,1,'ok','api :8080'),blk('ap',...at(24,-16),'violet','API Server (REST)',{s:2.1,h:30,ic:'api'})],f:[['u','ing',2,'tls'],['ing','sv',2],['sv','a0',2],['a0','ap',1]]})},
- {k:'resumo',s:()=>({e:[blk('ip',...at(4,-16),'blue','IP + CIDR + DNS',{s:2,h:28,ic:'globe'}),blk('px',...at(13,-16),'orange','Reverse Proxy + TLS',{s:2,h:28,ic:'shield'}),blk('ap',...at(22,-16),'green','REST / gRPC / WS',{s:2,h:28,ic:'api'})],f:[['ip','px',2],['px','ap',2]]})}
+ {k:'conceito',cmd:'ip addr',s:()=>({e:[UE(4),blk('nat',...at(5,-13),'orange','NAT / Gateway',{s:2,h:28,ic:'globe'}),blk('dns',...at(15,-18),'violet','CoreDNS :53',{s:2,h:28,ic:'globe'}),...wNodes(),pod('a0',0,1,'ok','10.128.0.14:8080'),pod('d0',2,1,'ok','10.128.2.9:5432',{ic:'db'})],f:[['u','nat',2],['nat','dns',1],['nat','a0',2],['a0','d0',1]]})},
+ {k:'conceito',s:()=>({e:[UE(6),blk('fp',...at(3,-14),'paper','Forward Proxy',{s:1.9,h:26,ic:'shield'}),ING(),SVE('ClusterIP'),...wNodes(),pod('a0',0,1,'ok','api :8080'),pod('a1',1,1,'ok','api :8080')],f:[['u','fp',1],['fp','ing',2,'tls'],['ing','sv',2],['sv','a0',2],['sv','a1',2]]})},
+ {k:'conceito',cmd:'curl -v http://api:8080',s:()=>({e:[blk('cli',...at(5,-16),'blue','POST /orders (Bearer)',{s:2.2,h:32,ic:'term'}),SVE('172.30.10.5'),...wNodes(),pod('a0',1,1,'ok','201 Created',{ic:'api'})],f:[['cli','sv',2,'tls'],['sv','a0',2]]})},
+ {k:'conceito',s:()=>({e:[blk('rest',...at(3,-16),'blue','REST / JSON',{s:2,h:28,ic:'api'}),blk('gql',...at(11,-16),'violet','GraphQL /gql',{s:2,h:28,ic:'loop'}),blk('grp',...at(19,-16),'orange','gRPC (HTTP/2)',{s:2,h:28,ic:'box'}),blk('ws',...at(27,-16),'green','WebSocket wss://',{s:2,h:28,ic:'globe'})],f:[['rest','gql',1],['gql','grp',1],['grp','ws',1]]})},
+ {k:'conceito',cmd:'oc get --raw /api/v1/namespaces',s:()=>({e:[UE(6),ING(),SVE('ClusterIP'),...cp(['api','etcd']),...wNodes(),pod('a0',1,1,'ok','api :8080')],f:[['u','ing',2,'tls'],['ing','sv',2],['sv','a0',2],['a0','api',1,'tls'],['api','etcd',2]]})},
+ {k:'resumo',s:()=>({e:[blk('ip',...at(4,-16),'blue','IP + CIDR + DNS',{s:2,h:28,ic:'globe'}),blk('px',...at(13,-16),'orange','HAProxy (L7 TLS)',{s:2.1,h:30,ic:'shield'}),blk('ap',...at(22,-16),'green','REST / gRPC / WS',{s:2.1,h:30,ic:'api'})],f:[['ip','px',2],['px','ap',2]]})}
 ]},
 
 containers:{min:11,lvl:'beg',mod:0,steps:[
@@ -164,11 +164,11 @@ appexamples:{min:12,lvl:'int',mod:2,steps:[
 ]},
 
 distapps:{min:14,lvl:'int',mod:2,steps:[
- {k:'conceito',cmd:'oc get managedclusters',s:()=>({e:[blk('hub',...at(14,-18),'violet','Hub Cluster (ACM / GitOps)',{s:2.3,h:34,ic:'shield'}),blk('ed1',...at(4,-12),'blue','Edge Factory (SNO)',{s:2,h:28,ic:'srv'}),blk('ed2',...at(23,-12),'blue','Edge Store (MicroShift)',{s:2,h:28,ic:'srv'})],f:[['hub','ed1',2,'tls'],['hub','ed2',2,'tls']]})},
- {k:'conceito',cmd:'oc get kafka,sts',s:()=>({e:[blk('kf',...at(6,-16),'orange','AMQ Streams (Kafka)',{s:2.2,h:32,ic:'loop'}),...wNodes(),pod('c0',0,1,'ok','consumer-1'),pod('c1',1,1,'ok','consumer-2'),pod('sp',2,1,'new','spark / AI',{ic:'db'})],f:[['kf','c0',2],['kf','c1',2],['c0','sp',1]]})},
- {k:'conceito',s:()=>({e:[blk('plc',...at(4,-16),'yellow','Sensores / PLC (OPC-UA)',{s:2,h:28,ic:'srv'}),blk('mq',...at(14,-16),'orange','MQTT Broker (Edge)',{s:2.1,h:30,ic:'globe'}),blk('ts',...at(24,-16),'green','InfluxDB + Grafana',{s:2.1,h:30,ic:'db'})],f:[['plc','mq',2],['mq','ts',2]]})},
- {k:'conceito',s:()=>({e:[blk('ev',...at(6,-16),'violet','Evento / Webhook',{s:2,h:28,ic:'loop'}),...wNodes(),pod('fn',1,1,'new','Knative 0→N',{ic:'box'})],f:[['ev','fn',2]]})},
- {k:'resumo',s:()=>({e:[blk('ed',...at(4,-16),'yellow','Edge / IIoT',{s:2,h:28,ic:'srv'}),blk('st',...at(13,-16),'orange','Kafka Streaming',{s:2,h:28,ic:'loop'}),blk('ai',...at(22,-16),'green','Analytics + Graficos',{s:2,h:28,ic:'db'})],f:[['ed','st',2],['st','ai',2]]})}
+ {k:'conceito',cmd:'oc get managedclusters',s:()=>({e:[blk('hub',...at(14,-18),'violet','Hub Cluster (ACM + ArgoCD)',{s:2.3,h:34,ic:'shield'}),blk('ed1',...at(4,-11),'blue','Fábrica-SP (SNO)',{s:2,h:28,ic:'srv'}),blk('ed2',...at(14,-10),'blue','Loja-RJ (MicroShift)',{s:2,h:28,ic:'srv'}),blk('ed3',...at(24,-11),'blue','Cloud DR (OCP)',{s:2,h:28,ic:'srv'})],f:[['hub','ed1',2,'tls'],['hub','ed2',2,'tls'],['hub','ed3',2,'tls']]})},
+ {k:'conceito',cmd:'oc get kafka,sts',s:()=>({e:[blk('pr',...at(4,-15),'blue','Producers (API)',{s:2,h:28,ic:'api'}),...wNodes(),pod('k0',0,1,'ok','kafka-0',{ic:'db'}),pod('k1',1,1,'ok','kafka-1',{ic:'db'}),pod('c0',2,1,'new','KEDA + AI',{ic:'box'})],f:[['pr','k0',2],['k0','k1',1],['k1','c0',2]]})},
+ {k:'conceito',s:()=>({e:[blk('plc',...at(3,-15),'yellow','PLC / OPC-UA',{s:1.9,h:28,ic:'srv'}),...wNodes(),pod('mq',0,1,'ok','MQTT Edge',{ic:'globe'}),pod('ts',1,1,'ok','InfluxDB',{ic:'db'}),pod('gf',2,1,'new','Grafana',{ic:'web'})],f:[['plc','mq',2],['mq','ts',2],['ts','gf',2]]})},
+ {k:'conceito',s:()=>({e:[UE(5),blk('ev',...at(12,-17),'violet','Webhook / Kafka Event',{s:2.1,h:30,ic:'loop'}),...wNodes(),pod('fn',1,1,'new','Knative Pod (0→N)',{ic:'box'})],f:[['u','ev',2],['ev','fn',2]]})},
+ {k:'resumo',s:()=>({e:[blk('ed',...at(4,-16),'yellow','Edge / IIoT (SNO)',{s:2,h:28,ic:'srv'}),blk('st',...at(13,-16),'orange','Kafka + KEDA',{s:2.1,h:30,ic:'loop'}),blk('ai',...at(22,-16),'green','Time-Series + AI',{s:2.1,h:30,ic:'db'})],f:[['ed','st',2],['st','ai',2]]})}
 ]},
 
 service:{min:11,lvl:'beg',mod:3,steps:[
